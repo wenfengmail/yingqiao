@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace = 'dev.mobiledesktop.probe'
+    compileSdk = 35
+    buildToolsVersion = '35.0.0'
+    defaultConfig {
+        minSdk = 34
+        targetSdk = 34
+        versionCode = 1
+        versionName = '0.1-g0'
+    }
+    flavorDimensions += 'probe'
+    productFlavors {
+        probeA {
+            dimension 'probe'
+            applicationId 'dev.mobiledesktop.probea'
+            resValue 'string', 'app_name', '桌面探针 A'
+            resValue 'color', 'probe_color', '#193B66'
+        }
+        probeB {
+            dimension 'probe'
+            applicationId 'dev.mobiledesktop.probeb'
+            resValue 'string', 'app_name', '桌面探针 B'
+            resValue 'color', 'probe_color', '#175541'
+        }
+    }
+}

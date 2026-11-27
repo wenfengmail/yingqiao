@@ -1,0 +1,68 @@
+--- a/server/src/main/java/com/genymobile/scrcpy/video/NewDisplayCapture.java
++++ b/server/src/main/java/com/genymobile/scrcpy/video/NewDisplayCapture.java
+@@ -18,6 +18,9 @@
+ import android.os.Build;
+ import android.view.Surface;
+ 
++import java.io.FileDescriptor;
++import java.io.FileOutputStream;
++import java.io.PrintStream;
+ import java.io.IOException;
+ 
+ public class NewDisplayCapture extends SurfaceCapture {
+@@ -39,6 +42,20 @@
+     private static final int VIRTUAL_DISPLAY_FLAG_OWN_FOCUS = 1 << 14;
+     private static final int VIRTUAL_DISPLAY_FLAG_DEVICE_DISPLAY_GROUP = 1 << 15;
+ 
++    private final String desktopSession = System.getenv("MDG0_SESSION");
++    // scrcpy disables System.out. Use the private pipe inherited from the parent.
++    private static final PrintStream MANAGEMENT = new PrintStream(new FileOutputStream(FileDescriptor.out), true);
++
++    private void reportDesktopDisplay(String event, int id) {
++        if (desktopSession == null) {
++            return;
++        }
++        DisplayInfo info = ServiceManager.getDisplayManager().getDisplayInfo(id);
++        if (info != null) {
++            MANAGEMENT.println("MDG0/1 " + desktopSession + " " + event + " " + id + " "
++                    + info.getSize().getWidth() + " " + info.getSize().getHeight() + " " + info.getDpi() + " " + info.getRotation());
++        }
++    }
+     private final VirtualDisplayListener vdListener;
+     private final NewDisplay newDisplay;
+ 
+@@ -189,7 +206,8 @@
+                 }
+             }
+             virtualDisplay = ServiceManager.getDisplayManager()
+-                    .createNewVirtualDisplay("scrcpy", displaySize.getWidth(), displaySize.getHeight(), dpi, surface, flags);
++                    .createNewVirtualDisplay(desktopSession == null ? "scrcpy" : "MDG0-" + desktopSession,
++                            displaySize.getWidth(), displaySize.getHeight(), dpi, surface, flags);
+             virtualDisplayId = virtualDisplay.getDisplay().getDisplayId();
+             Ln.i("New display: " + displaySize.getWidth() + "x" + displaySize.getHeight() + "/" + dpi + " (id=" + virtualDisplayId + ")");
+ 
+@@ -216,10 +234,12 @@
+         }
+ 
+         if (virtualDisplay == null) {
+             startNew(surface);
++            reportDesktopDisplay("CREATED", virtualDisplay.getDisplay().getDisplayId());
+         } else {
+             virtualDisplay.setSurface(surface);
++            reportDesktopDisplay("CHANGED", virtualDisplay.getDisplay().getDisplayId());
+         }
+ 
+         if (vdListener != null) {
+             PositionMapper positionMapper = PositionMapper.create(videoSize, eventTransform, displaySize);
+@@ -240,7 +261,11 @@
+         displaySizeMonitor.stopAndRelease();
+ 
+         if (virtualDisplay != null) {
++            int id = virtualDisplay.getDisplay().getDisplayId();
+             virtualDisplay.release();
++            if (desktopSession != null) {
++                MANAGEMENT.println("MDG0/1 " + desktopSession + " DESTROYED " + id);
++            }
+             virtualDisplay = null;
+         }
+     }

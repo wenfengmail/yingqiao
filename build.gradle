@@ -1,0 +1,11 @@
+plugins {
+    id 'com.android.application' version '8.9.2' apply false
+    id 'com.android.library' version '8.9.2' apply false
+}
+
+// Keep disposable build products out of the source tree when requested (e.g. in CI).
+if (providers.environmentVariable('MOBILE_DESKTOP_BUILD').present) {
+    subprojects {
+        layout.buildDirectory.set(file("${System.getenv('MOBILE_DESKTOP_BUILD')}/${name}"))
+    }
+}

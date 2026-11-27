@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace = 'dev.mobiledesktop.tv'
+    compileSdk = 35
+    defaultConfig {
+        applicationId = 'dev.mobiledesktop.tv'
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 17
+        versionName = '0.15-yingqiao'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { implementation project(':link') }

@@ -1,0 +1,11 @@
+Mobile Desktop G0
+
+Bundled scrcpy server: Genymobile, scrcpy v3.3.4
+Commit fb6381f5b9bb96f3fa823d899f4c32de2ec84ab3
+https://github.com/Genymobile/scrcpy/tree/fb6381f5b9bb96f3fa823d899f4c32de2ec84ab3
+Apache License, Version 2.0 (scrcpy-Apache-2.0.txt)
+Modified in scrcpy/display-event.patch: tags owned virtual displays and emits display
+lifecycle events over the child process output pipe. No change to control/video framing.
+
+Shizuku API and provider 13.1.5: RikkaW, MIT License (Shizuku-MIT.txt).
+https://github.com/RikkaApps/Shizuku-API

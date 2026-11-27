@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace = 'dev.mobiledesktop.phone'
+    compileSdk = 35
+    buildToolsVersion = '35.0.0'
+    defaultConfig {
+        applicationId = 'dev.mobiledesktop.phone'
+        minSdk = 34
+        targetSdk = 34
+        versionCode = 17
+        versionName = '0.15-yingqiao'
+        buildConfigField 'String', 'SERVER_SHA256',
+                "\"${rootProject.file('scrcpy/server.sha256').text.trim()}\""
+    }
+    buildFeatures { aidl = true; buildConfig = true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('scrcpyAssets'))
+    sourceSets.main.assets.srcDir(rootProject.file('licenses'))
+}
+
+def prepareScrcpy = tasks.register('prepareScrcpy', Exec) {
+    inputs.files(rootProject.fileTree('scrcpy'))
+    outputs.dir(layout.buildDirectory.dir('scrcpyAssets'))
+    workingDir rootDir
+    environment 'ANDROID_HOME', android.sdkDirectory.absolutePath
+    environment 'JAVA_HOME', System.getProperty('java.home')
+    commandLine 'bash', 'scrcpy/build-server.sh',
+            layout.buildDirectory.dir('scrcpyAssets').get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn prepareScrcpy }
+
+dependencies {
+    implementation project(':link')
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+    implementation 'androidx.annotation:annotation:1.3.0'
+    compileOnly project(':hidden-api')
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'com.vaadin.external.google:android-json:0.0.20131108.vaadin1'
+}
